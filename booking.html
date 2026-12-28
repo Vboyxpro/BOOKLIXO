@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Időpontfoglalás | BOOKLIXO</title>
+    <link rel="stylesheet" href="booking.css">
+</head>
+<body>
+
+<div class="booking-container">
+    <div class="booking-header">
+        <h2>📅 Online Időpontfoglalás</h2>
+        <p>Válassz egy szabad (zöld) időpontot a naptárból!</p>
+    </div>
+
+    <!-- HÉT LÉPTETŐ -->
+    <div class="week-nav">
+        <button id="prev-week-btn" class="nav-btn">◀ Előző hét</button>
+        <span id="week-range-label" class="week-label">Hét betöltése...</span>
+        <button id="next-week-btn" class="nav-btn">Következő hét ▶</button>
+    </div>
+
+    <!-- HETI NAPTÁR RÁCS -->
+    <div id="calendar-grid" class="calendar-grid">
+        <p class="loading-text">Időpontok betöltése...</p>
+    </div>
+
+    <!-- JELMAGYARÁZAT -->
+    <div class="legend">
+        <span><i class="dot free-dot"></i> Szabad időpont</span>
+        <span><i class="dot booked-dot"></i> Foglalt</span>
+    </div>
+</div>
+
+<!-- FOGLALÓ FELUGRÓ ABLAK (MODAL) -->
+<div id="booking-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+        <div class="modal-top">
+            <h3>Időpont lefoglalása</h3>
+            <button id="close-modal-btn" class="close-btn">✕</button>
+        </div>
+        <div id="selected-slot-info" class="slot-banner"></div>
+
+        <form id="public-booking-form">
+            <div class="form-group">
+                <label>Neved *</label>
+                <input type="text" id="guest-name" placeholder="pl. Nagy Anna" required>
+            </div>
+            <div class="form-group">
+                <label>Telefonszám vagy E-mail *</label>
+                <input type="text" id="guest-contact" placeholder="pl. +36 30 123 4567" required>
+            </div>
+            <div class="form-group">
+                <label>Megjegyzés (mit szeretnél csináltatni?)</label>
+                <textarea id="guest-note" placeholder="pl. Hajvágás, konzultáció, stb..."></textarea>
+            </div>
+            <button type="submit" id="confirm-booking-btn" class="submit-btn">Időpont lefoglalása</button>
+        </form>
+        <div id="booking-msg" class="msg-box hidden"></div>
+    </div>
+</div>
+
+<script src="booking.js"></script>
+</body>
+</html>
