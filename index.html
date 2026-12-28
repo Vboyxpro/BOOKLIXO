@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BOOKLIXO Admin | Időpontkezelő</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0284c7">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- TELEPÍTŐ BANNER -->
+<div id="pwa-banner" class="pwa-banner hidden">
+    <div class="pwa-content">
+        <div class="pwa-left">
+            <svg class="pwa-icon" viewBox="0 0 100 100" xmlns="http://w3.org">
+                <rect width="100" height="100" rx="22" fill="#0f172a"/>
+                <rect x="20" y="24" width="60" height="54" rx="10" fill="none" stroke="#38bdf8" stroke-width="5"/>
+                <line x1="20" y1="40" x2="80" y2="40" stroke="#38bdf8" stroke-width="4"/>
+                <circle cx="50" cy="58" r="7" fill="#10b981"/>
+            </svg>
+            <div>
+                <h4>BOOKLIXO Admin</h4>
+                <p>Telepítsd a gyors időpontkezeléshez!</p>
+            </div>
+        </div>
+        <div class="pwa-right">
+            <button id="pwa-install-btn" class="pwa-btn">Telepítés</button>
+            <button id="pwa-close-btn" class="pwa-close">✕</button>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- 1. ADMIN BEJELENTKEZÉS -->
+    <div id="login-screen" class="card login-card">
+        <h1>📅 BOOKLIXO</h1>
+        <p class="subtitle">Tulajdonosi & Adminisztrációs Felület</p>
+
+        <form id="admin-login-form">
+            <input type="text" id="admin-user" placeholder="Felhasználónév" required>
+            <input type="password" id="admin-pass" placeholder="Jelszó" required>
+            <button type="submit" id="login-btn">Belépés az Adminba</button>
+        </form>
+        <div id="login-msg" class="status-msg hidden"></div>
+    </div>
+
+    <!-- 2. FŐ ADMIN FELÜLET -->
+    <div id="admin-screen" class="hidden">
+        <header class="main-header">
+            <div>
+                <h1>📅 BOOKLIXO</h1>
+                <span class="badge-pill">Admin Vezérlőpult</span>
+            </div>
+            <button id="logout-btn" class="secondary-small-btn">Kilépés</button>
+        </header>
+
+        <!-- NAVIGÁCIÓS FÜLEK -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="tab-calendar">🗓️ Naptár & Foglalás</button>
+            <button class="tab-btn" data-tab="tab-schedule">⚙️ Nyitvatartás</button>
+            <button class="tab-btn" data-tab="tab-embed">🔗 Beágyazás</button>
+        </div>
+
+        <div id="admin-msg" class="status-msg hidden"></div>
+
+        <!-- 1. FÜL: NAPTÁR ÉS FOGLALÁSOK KEZELÉSE -->
+        <div id="tab-calendar" class="tab-content">
+            <div class="week-nav">
+                <button id="adm-prev-week" class="nav-btn">◀ Előző hét</button>
+                <span id="adm-week-label" class="week-label">Hét betöltése...</span>
+                <button id="adm-next-week" class="nav-btn">Következő hét ▶</button>
+            </div>
+
+            <div id="adm-calendar-grid" class="adm-calendar-grid">
+                <p class="muted-text">Naptár betöltése...</p>
+            </div>
+        </div>
+
+        <!-- 2. FÜL: HETI NYITVATARTÁS ÉS SZABADNAPOK -->
+        <div id="tab-schedule" class="tab-content hidden">
+            <div class="card">
+                <h3 class="card-title">🕒 Heti alapbeosztás (Automatikusan ismétlődik)</h3>
+                <div id="template-editor" class="template-list"></div>
+                <button id="save-template-btn" class="btn-primary" style="margin-top:12px;">Heti beosztás mentése</button>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">🚫 Kivétel nap / Szabadnap letiltása</h3>
+                <p class="muted-small">Ha egy adott napon mégsem érsz rá (vagy újra engedélyeznéd), válaszd ki itt:</p>
+                <div class="form-row">
+                    <input type="date" id="exc-date">
+                    <input type="text" id="exc-reason" placeholder="Ok (pl. Szabadság)">
+                </div>
+                <button id="toggle-exc-btn" class="btn-warning" style="margin-top:8px;">Nap tiltása / Engedélyezése</button>
+                <div id="exceptions-list" class="exc-list"></div>
+            </div>
+        </div>
+
+        <!-- 3. FÜL: HONLAP BEÁGYAZÓ KÓD (IFRAME) -->
+        <div id="tab-embed" class="tab-content hidden">
+            <div class="card">
+                <h3 class="card-title">🔗 Honlapra beágyazható kód</h3>
+                <p class="muted-small">Másold ki ezt az egyetlen sort, és illeszd be bármelyik weboldal HTML kódjába, ahol a foglalónaptárat meg szeretnéd jeleníteni:</p>
+                <textarea id="embed-code-box" readonly rows="4"></textarea>
+                <button id="copy-embed-btn" class="btn-success" style="margin-top:10px;">📋 Beágyazó kód másolása</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ADMIN IDŐPONT KEZELŐ ABLAK (Új foglalás / Törlés / Megjegyzés) -->
+<div id="adm-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+        <div class="modal-top">
+            <h3 id="adm-modal-title">Időpont kezelése</h3>
+            <button id="adm-close-modal" class="close-btn">✕</button>
+        </div>
+        <div id="adm-slot-info" class="slot-banner"></div>
+
+        <!-- HA SZABAD (ZÖLD) A HELY -> ÚJ FOGLALÁS RÖGZÍTÉSE -->
+        <form id="adm-book-form" class="hidden">
+            <div class="form-group">
+                <label>Ügyfél / Vendég neve *</label>
+                <input type="text" id="adm-guest-name" required>
+            </div>
+            <div class="form-group">
+                <label>Elérhetőség (Telefon / E-mail)</label>
+                <input type="text" id="adm-guest-contact">
+            </div>
+            <div class="form-group">
+                <label>Megjegyzés (mit csináltok?)</label>
+                <textarea id="adm-guest-note"></textarea>
+            </div>
+            <button type="submit" id="adm-save-book-btn" class="btn-success">Foglalás rögzítése</button>
+        </form>
+
+        <!-- HA FOGLALT (SZÜRKE) A HELY -> ADATOK, MEGJEGYZÉS ÉS FELSZABADÍTÁS -->
+        <div id="adm-manage-box" class="hidden">
+            <div class="booking-details">
+                <p><strong>👤 Vendég:</strong> <span id="det-name"></span></p>
+                <p><strong>📞 Elérhetőség:</strong> <span id="det-contact"></span></p>
+            </div>
+            <div class="form-group">
+                <label>Megjegyzés szerkesztése:</label>
+                <textarea id="det-note-input"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button id="adm-update-note-btn" class="btn-primary">💾 Megjegyzés mentése</button>
+                <button id="adm-free-slot-btn" class="btn-danger">🗑️ Foglalás törlése (Szabad lesz)</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
