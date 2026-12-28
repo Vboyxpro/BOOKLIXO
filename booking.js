@@ -1,5 +1,5 @@
 // IDE MÁSOLD BE A SAJÁT GOOGLE APPS SCRIPT WEBALKALMAZÁS URL-EDET!
-const SCRIPT_URL = "IDE_MASOLD_A_WEBAPP_URLT";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzWwJRwwt2X7av1RI8-uZjNi_tFE7OjG2QJCArTFDc7_rx1w3eWk-Ghz2eOM0xPPLvuTA/exec";
 
 let sablonData = [];
 let foglalasokData = [];
